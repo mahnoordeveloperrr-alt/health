@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitalis • Feel Better in 30 Days — Guaranteed</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-6px); } 100% { transform: translateY(0px); } }
+        @keyframes fadeUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInLeft { 0% { opacity: 0; transform: translateX(-40px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { 0% { opacity: 0; transform: translateX(40px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes countdown-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        @keyframes slideInBottom { 0% { opacity: 0; transform: translateY(100px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+        @keyframes faqSlideIn { 0% { opacity: 0; transform: translateX(-20px); } 100% { opacity: 1; transform: translateX(0); } }
+        @keyframes iconPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes slideDown { 0% { opacity: 0; transform: translateY(-10px); max-height: 0; } 100% { opacity: 1; transform: translateY(0); max-height: 200px; } }
+        
+        .animate-float { animation: float 5s ease-in-out infinite; }
+        .animate-fade-up { animation: fadeUp 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+        .animate-slide-left { animation: slideInLeft 0.8s ease-out forwards; }
+        .animate-slide-right { animation: slideInRight 0.8s ease-out forwards; }
+        .animate-slide-up { animation: slideInBottom 0.5s ease-out forwards; }
+        .countdown-pulse { animation: countdown-pulse 2s ease-in-out infinite; }
+        .shake-animation { animation: shake 0.5s ease-in-out; }
+        .hover-lift { transition: all 0.3s cubic-bezier(0.2, 0.8, 0.4, 1); }
+        .hover-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 30px -10px rgba(16, 185, 129, 0.15); }
+        .sticky-nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.92); }
+        .hero-overlay { background: linear-gradient(135deg, rgba(6, 78, 59, 0.88) 0%, rgba(6, 78, 59, 0.65) 100%); }
+        html { scroll-behavior: smooth; }
+        .testimonial-card { transition: all 0.2s ease; }
+        .testimonial-card:hover { background: #f9fafb; }
+        .featured-testimonial { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); }
+        
+        /* FAQ Animation Classes */
+        .faq-item {
+            opacity: 0;
+            animation: faqSlideIn 0.6s ease-out forwards;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .faq-item:hover {
+            transform: translateX(8px);
+        }
+        .faq-item.active {
+            border-left-width: 4px;
+            border-left-color: #059669;
+            background: linear-gradient(to right, #f0fdf4, #ffffff);
+        }
+        .faq-item:hover .faq-icon {
+            animation: iconPulse 0.6s ease-in-out;
+        }
+        .faq-answer {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, padding 0.3s ease;
+            padding-left: 2rem;
+            padding-right: 1rem;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            opacity: 1;
+            padding-top: 0.75rem;
+            padding-bottom: 0.5rem;
+            animation: slideDown 0.4s ease-out;
+        }
+        .faq-toggle-icon {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .faq-item.active .faq-toggle-icon {
+            transform: rotate(45deg);
+        }
+        
+        /* Popup Overlay */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .popup-content {
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .popup-overlay.active .popup-content {
+            transform: scale(1);
+        }
+        
+        /* Exit Intent Popup */
+        .exit-popup {
+            position: fixed;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            transition: bottom 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        .exit-popup.active {
+            bottom: 20px;
+        }
+        
+        /* Notification Toast */
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 998;
+            opacity: 0;
+            transform: translateX(-100%);
+            transition: all 0.4s ease;
+        }
+        .toast-notification.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-800 bg-white">
+
+<!-- ===== EXIT INTENT POPUP (Bottom Slide) ===== -->
+<div class="exit-popup max-w-md mx-auto px-4" id="exitPopup">
+    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl shadow-2xl p-6 text-white relative">
+        <button onclick="closeExitPopup()" class="absolute top-3 right-3 text-white/70 hover:text-white">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="flex items-start gap-4">
+            <div class="bg-white/20 rounded-xl p-3">
+                <i class="fas fa-gift text-3xl"></i>
+            </div>
+            <div class="flex-1">
+                <p class="font-bold text-lg mb-1">Wait! Don't leave empty-handed.</p>
+                <p class="text-white/90 text-sm mb-4">Get our free "5-Minute Morning Reset" guide — used by 10,000+ professionals.</p>
+                <div class="flex gap-2">
+                    <input type="email" placeholder="Your email" class="flex-1 px-4 py-2 rounded-lg text-gray-800 text-sm focus:outline-none">
+                    <button class="bg-white text-emerald-700 font-semibold px-4 py-2 rounded-lg text-sm hover:bg-gray-100 transition">Send</button>
+                </div>
+                <p class="text-white/60 text-xs mt-2 flex items-center gap-1"><i class="fas fa-lock"></i> No spam, ever.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== NOTIFICATION TOAST (Social Proof Popup) ===== -->
+<div class="toast-notification" id="socialToast">
+    <div class="bg-white rounded-xl shadow-xl p-4 flex items-center gap-3 border border-gray-200 max-w-sm">
+        <div class="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-user-check text-emerald-600"></i>
+        </div>
+        <div>
+            <p class="text-sm font-semibold text-gray-800"><span id="toastName">Jessica from NY</span> just joined</p>
+            <p class="text-xs text-gray-500 flex items-center gap-1"><i class="fas fa-clock"></i> <span id="toastTime">2 minutes ago</span></p>
+        </div>
+        <button onclick="this.parentElement.parentElement.classList.remove('active')" class="text-gray-400 hover:text-gray-600 ml-2">
+            <i class="fas fa-times text-xs"></i>
+        </button>
+    </div>
+</div>
+
+<!-- ===== TIMED DISCOUNT POPUP (Modal) ===== -->
+<div class="popup-overlay" id="discountPopup">
+    <div class="popup-content bg-white rounded-3xl max-w-md w-full mx-4 shadow-2xl relative overflow-hidden">
+        <button onclick="closeDiscountPopup()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10">
+            <i class="fas fa-times text-xl"></i>
+        </button>
+        
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-600 p-8 text-center">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <i class="fas fa-clock text-4xl text-emerald-600"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white mb-1">Flash Sale!</h3>
+            <p class="text-white/90">Limited time offer — expires in:</p>
+            
+            <div class="flex justify-center gap-2 mt-4">
+                <div class="bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
+                    <span class="text-2xl font-bold text-white" id="popupMinutes">14</span>
+                    <p class="text-white/70 text-xs">mins</p>
+                </div>
+                <div class="bg-white/20 backdrop-blur-sm rounded-lg px-3 py-2">
+                    <span class="text-2xl font-bold text-white" id="popupSeconds">59</span>
+                    <p class="text-white/70 text-xs">secs</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-8 text-center">
+            <p class="text-gray-800 font-semibold text-lg mb-2">Get 30% off your first month</p>
+            <p class="text-gray-500 text-sm mb-6">Use code: <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded-full">VITALIS30</span></p>
+            <a href="#pricing" onclick="closeDiscountPopup()" class="block w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold py-3 rounded-full hover:shadow-lg transition">
+                Claim Discount <i class="fas fa-arrow-right ml-2"></i>
+            </a>
+            <button onclick="closeDiscountPopup()" class="text-gray-400 text-sm mt-4 hover:text-gray-600">No thanks, I'll pay full price</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== STICKY NAV ===== -->
+<nav class="sticky-nav border-b border-gray-200/40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="flex items-center justify-between h-16 md:h-20">
+            <a href="#" class="flex items-center gap-2 text-xl md:text-2xl font-bold text-emerald-800">
+                <i class="fas fa-spa text-2xl md:text-3xl"></i>
+                <span>Vitalis</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#how-it-works" class="text-gray-700 hover:text-emerald-700 font-medium transition">How It Works</a>
+                <a href="#programs" class="text-gray-700 hover:text-emerald-700 font-medium transition">Programs</a>
+                <a href="#pricing" class="text-gray-700 hover:text-emerald-700 font-medium transition">Pricing</a>
+                <a href="#stories" class="text-gray-700 hover:text-emerald-700 font-medium transition">Stories</a>
+            </div>
+            <a href="#pricing" class="bg-emerald-700 text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:bg-emerald-800 transition shadow-md flex items-center gap-2">
+                <span>Start Free Trial</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== HERO – Emotional + Clear ===== -->
+<section class="relative w-full min-h-[650px] lg:min-h-screen flex items-center overflow-hidden">
+    <div class="absolute inset-0 z-0">
+        <img src="https://images.pexels.com/photos/3094799/pexels-photo-3094799.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2" alt="Wellness" class="w-full h-full object-cover object-center">
+        <div class="absolute inset-0 hero-overlay"></div>
+    </div>
+    <div class="relative z-10 w-full max-w-7xl mx-auto px-5 md:px-8 py-20">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="text-white space-y-5">
+                <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-md px-4 py-2 rounded-full text-sm border border-white/30 animate-fade-up">
+                    <i class="fas fa-star text-yellow-400"></i>
+                    <span>4.95 • 2,137 reviews from professionals like you</span>
+                </div>
+                
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight animate-fade-up" style="animation-delay: 0.1s; animation-fill-mode: forwards; opacity: 0;">
+                    You check your phone before getting out of bed.<br>
+                    <span class="text-emerald-200">It's time to feel human again.</span>
+                </h1>
+                
+                <p class="text-xl text-white/90 max-w-lg animate-fade-up" style="animation-delay: 0.2s; animation-fill-mode: forwards; opacity: 0;">
+                    Most wellness programs fail because they don't fit your life. We built Vitalis for people with packed calendars and racing minds.
+                </p>
+                
+                <div class="animate-fade-up" style="animation-delay: 0.3s; animation-fill-mode: forwards; opacity: 0;">
+                    <a href="#pricing" class="group inline-flex items-center gap-3 bg-white text-emerald-800 font-bold px-8 py-4 rounded-full text-lg shadow-2xl hover:bg-emerald-50 hover:scale-105 transition-all">
+                        <i class="fas fa-calendar-check text-emerald-600"></i>
+                        <span>Start 7-Day Free Trial</span>
+                        <i class="fas fa-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </a>
+                    <p class="text-white/70 text-sm mt-3 flex items-center gap-2"><i class="fas fa-credit-card"></i> No card required • 30-day guarantee</p>
+                </div>
+                
+                <div class="pt-8 animate-fade-up" style="animation-delay: 0.4s; animation-fill-mode: forwards; opacity: 0;">
+                    <p class="text-white/50 text-xs uppercase tracking-wider mb-3">Trusted by professionals from</p>
+                    <div class="flex flex-wrap gap-6 text-white/60 text-sm font-medium">
+                        <span>Google</span>
+                        <span class="text-white/30">•</span>
+                        <span>Amazon</span>
+                        <span class="text-white/30">•</span>
+                        <span>Microsoft</span>
+                        <span class="text-white/30">•</span>
+                        <span>Deloitte</span>
+                        <span class="text-white/30">•</span>
+                        <span>Meta</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hidden lg:block animate-fade-up" style="animation-delay: 0.3s; animation-fill-mode: forwards; opacity: 0;">
+                <div class="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/30">
+                    <img src="https://images.pexels.com/photos/5217839/pexels-photo-5217839.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Sarah Chen, Wellness Coach" class="rounded-2xl w-full shadow-xl">
+                    <div class="mt-4">
+                        <p class="text-white text-lg italic">"I finally sleep through the night. My team noticed I'm less reactive."</p>
+                        <div class="flex items-center gap-3 mt-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold">JD</div>
+                            <div>
+                                <p class="text-white font-semibold">Jessica D.</p>
+                                <p class="text-emerald-200 text-sm">Product Lead at Google</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROBLEM → SOLUTION – Emotional + Relatable ===== -->
+<section id="how-it-works" class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div class="opacity-0 animate-slide-left" style="animation-delay: 0.1s; animation-fill-mode: forwards;">
+                <span class="text-rose-600 font-semibold text-sm uppercase tracking-wider flex items-center gap-2"><i class="fas fa-exclamation-triangle"></i> The Reality</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-8">Does this sound familiar?</h2>
+                
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-times"></i></div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-800">You wake up already tired.</p>
+                            <p class="text-gray-500">Even after 7 hours of "sleep," you need coffee to function.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-times"></i></div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-800">Your mind won't shut off.</p>
+                            <p class="text-gray-500">You replay conversations, worry about deadlines, scroll endlessly.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-times"></i></div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-800">Wellness feels like another chore.</p>
+                            <p class="text-gray-500">Gym? Meditation? Meal prep? You barely have time to breathe.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 p-5 bg-gray-50 rounded-xl border-l-4 border-rose-400">
+                    <p class="text-gray-700 italic">"I was skeptical. I'd tried Headspace, Calm, even a therapist. Nothing stuck."</p>
+                    <p class="text-sm text-gray-500 mt-2">— That was Michael, 3 months ago. Now he sleeps 7+ hours.</p>
+                </div>
+            </div>
+            
+            <div class="opacity-0 animate-slide-right" style="animation-delay: 0.2s; animation-fill-mode: forwards;">
+                <span class="text-emerald-700 font-semibold text-sm uppercase tracking-wider flex items-center gap-2"><i class="fas fa-check-circle"></i> The Vitalis Way</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-8">Designed for your actual life.</h2>
+                
+                <div class="space-y-6">
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-check"></i></div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-800">10-20 minute daily sessions.</p>
+                            <p class="text-gray-500">Fits between meetings. No equipment. No commute.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-check"></i></div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-800">Personalized to your goals.</p>
+                            <p class="text-gray-500">Sleep? Stress? Energy? We build a plan that actually works for you.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fas fa-check"></i></div>
+                        <div>
+                            <p class="text-xl font-semibold text-gray-800">Real human accountability.</p>
+                            <p class="text-gray-500">Optional 1-on-1 coaching. Someone who actually cares about your progress.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PROGRAM CARDS – Visual Hierarchy + Offers ===== -->
+<section id="programs" class="py-20 bg-gradient-to-b from-white to-emerald-50/30">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="inline-flex items-center gap-2 text-emerald-700 font-semibold text-sm uppercase bg-emerald-100 px-4 py-1.5 rounded-full">
+                <i class="fas fa-sparkles"></i> Our Signature Programs
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-4">Choose your path. Feel better in 30 days.</h2>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 items-stretch">
+            
+            <!-- Card 1 – Smaller (Left) -->
+            <div class="bg-white rounded-3xl p-7 border border-gray-200 shadow-md hover-lift opacity-0 animate-fade-up h-full" style="animation-delay: 0.1s; animation-fill-mode: forwards;">
+                <div class="w-14 h-14 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5">
+                    <i class="fas fa-brain text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-1">Feel Calm in 10 Minutes a Day</h3>
+                <p class="text-gray-500 text-sm mb-3">— even with a packed schedule</p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="bg-gray-100 text-gray-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-user-check"></i> Best for: High stress</span>
+                    <span class="bg-emerald-50 text-emerald-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-clock"></i> Results: 7-14 days</span>
+                </div>
+                <p class="text-gray-600 text-sm leading-relaxed mb-5">Guided breathwork, anxiety-reducing meditations, and nervous system reset techniques.</p>
+                <a href="#" class="inline-flex items-center gap-2 text-emerald-700 font-semibold text-sm hover:gap-3 transition-all">
+                    Try 7 days free <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <!-- Card 2 – LARGER (Middle) – Featured with MAIN EMERALD COLOR -->
+            <div class="bg-gradient-to-b from-emerald-50 to-white rounded-3xl p-8 border-2 border-emerald-500 shadow-xl hover-lift relative h-full flex flex-col opacity-0 animate-fade-up" style="animation-delay: 0.15s; animation-fill-mode: forwards; transform: scale(1.02);">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 shadow-lg">
+                    <i class="fas fa-crown"></i> MOST TRANSFORMATIVE
+                </div>
+                <div class="w-16 h-16 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700 flex items-center justify-center mb-5 mt-2">
+                    <i class="fas fa-bed text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-1">Sleep 7+ Hours Consistently</h3>
+                <p class="text-gray-500 text-sm mb-3">— without sleeping pills or weird routines</p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="bg-gray-100 text-gray-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-user-check"></i> Best for: Poor sleepers</span>
+                    <span class="bg-emerald-50 text-emerald-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-clock"></i> Results: 2-3 weeks</span>
+                </div>
+                <p class="text-gray-600 text-sm leading-relaxed mb-5">Science-backed sleep protocols, evening wind-down routines, and personalized sleep tracking.</p>
+                <div class="mt-auto">
+                    <div class="bg-emerald-100/50 p-3 rounded-xl mb-4 text-sm">
+                        <p class="font-semibold text-gray-800 flex items-center gap-1"><i class="fas fa-quote-left text-emerald-600"></i> "I went from 4hrs to 7hrs in 3 weeks"</p>
+                        <p class="text-gray-500 text-xs mt-1">— Sarah, Marketing Director</p>
+                    </div>
+                    <a href="#" class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-6 py-3 rounded-full font-semibold text-sm hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md w-full justify-center">
+                        Start free trial <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Card 3 – Smaller (Right) - MAIN EMERALD COLOR -->
+            <div class="bg-gradient-to-b from-emerald-50/50 to-white rounded-3xl p-7 border border-emerald-200 shadow-md hover-lift opacity-0 animate-fade-up h-full" style="animation-delay: 0.2s; animation-fill-mode: forwards;">
+                <div class="w-14 h-14 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-5">
+                    <i class="fas fa-bolt text-2xl"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-1">Crush the Afternoon Slump</h3>
+                <p class="text-gray-500 text-sm mb-3">— sustainable energy, no crash</p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span class="bg-gray-100 text-gray-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-user-check"></i> Best for: Low energy</span>
+                    <span class="bg-emerald-50 text-emerald-700 text-xs px-3 py-1.5 rounded-full flex items-center gap-1"><i class="fas fa-clock"></i> Results: 5-10 days</span>
+                </div>
+                <p class="text-gray-600 text-sm leading-relaxed mb-5">Quick movement flows, nutrition timing, and energy optimization strategies.</p>
+                <a href="#" class="inline-flex items-center gap-2 text-emerald-700 font-semibold text-sm hover:gap-3 transition-all">
+                    Try 7 days free <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRODUCT VISUALIZATION – App Preview ===== -->
+<section class="py-16 bg-white">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+            <div class="opacity-0 animate-slide-left" style="animation-delay: 0.1s; animation-fill-mode: forwards;">
+                <span class="text-emerald-700 font-semibold text-sm uppercase tracking-wider">Inside the app</span>
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-3 mb-6">Everything you need, nothing you don't.</h2>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-calendar-check"></i></div>
+                        <div><p class="font-semibold text-gray-800">Your daily dashboard</p><p class="text-gray-500 text-sm">See today's session, track streaks, and celebrate wins.</p></div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-chart-line"></i></div>
+                        <div><p class="font-semibold text-gray-800">Progress tracker</p><p class="text-gray-500 text-sm">Watch your sleep, stress, and energy improve week over week.</p></div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0"><i class="fas fa-message"></i></div>
+                        <div><p class="font-semibold text-gray-800">Coach chat</p><p class="text-gray-500 text-sm">Message your coach anytime. Real human, real support.</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="opacity-0 animate-slide-right" style="animation-delay: 0.2s; animation-fill-mode: forwards;">
+                <div class="relative">
+                    <div class="absolute -top-4 -left-4 w-32 h-32 bg-emerald-200/30 rounded-full blur-2xl"></div>
+                    <div class="bg-gray-900 rounded-3xl p-4 shadow-2xl border-4 border-gray-800">
+                        <div class="bg-emerald-700 rounded-2xl p-4 mb-4">
+                            <div class="flex justify-between items-center text-white">
+                                <span class="font-semibold">Good morning, Jessica</span>
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div class="mt-3 bg-white/10 rounded-xl p-3">
+                                <p class="text-white/70 text-xs">TODAY'S SESSION</p>
+                                <p class="text-white font-semibold">10 min • Evening Wind-Down</p>
+                                <div class="w-full bg-white/20 h-1.5 rounded-full mt-2"><div class="w-2/3 bg-white h-1.5 rounded-full"></div></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-800 rounded-xl p-4">
+                            <p class="text-gray-400 text-xs mb-2">YOUR PROGRESS</p>
+                            <div class="space-y-3">
+                                <div><div class="flex justify-between text-white text-xs mb-1"><span>Sleep Quality</span><span>+32%</span></div><div class="w-full bg-gray-700 h-2 rounded-full"><div class="w-3/4 bg-emerald-500 h-2 rounded-full"></div></div></div>
+                                <div><div class="flex justify-between text-white text-xs mb-1"><span>Stress Level</span><span>-28%</span></div><div class="w-full bg-gray-700 h-2 rounded-full"><div class="w-1/2 bg-emerald-500 h-2 rounded-full"></div></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== TESTIMONIALS – Real Stories ===== -->
+<section id="stories" class="py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="inline-flex items-center gap-2 text-emerald-700 font-semibold text-sm uppercase bg-white px-4 py-1.5 rounded-full shadow-sm">
+                <i class="fas fa-star text-yellow-500"></i> Real Member Stories
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-4">Don't take our word for it.</h2>
+        </div>
+
+        <div class="featured-testimonial rounded-3xl p-8 md:p-10 mb-10 opacity-0 animate-fade-up" style="animation-delay: 0.1s; animation-fill-mode: forwards;">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <i class="fas fa-quote-left text-4xl text-emerald-300 mb-4"></i>
+                    <p class="text-xl md:text-2xl text-gray-800 font-medium leading-relaxed mb-6">"I was skeptical. I'd tried Headspace, Calm, even a therapist. Nothing stuck. Vitalis actually fits into my chaotic schedule. For the first time in years, I'm sleeping through the night."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&dpr=1" alt="Michael" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-md">
+                        <div>
+                            <p class="font-bold text-gray-800 text-lg">Michael R.</p>
+                            <p class="text-gray-500">Product Manager • Member for 4 months</p>
+                            <p class="text-emerald-700 text-sm font-semibold mt-1 flex items-center gap-1"><i class="fas fa-arrow-up"></i> Sleep improved from 4hrs → 7hrs</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative">
+                    <div class="aspect-video bg-gray-900 rounded-2xl flex items-center justify-center shadow-xl overflow-hidden">
+                        <img src="https://images.pexels.com/photos/4056727/pexels-photo-4056727.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Video testimonial" class="w-full h-full object-cover opacity-60">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-16 h-16 bg-white/90 rounded-full flex items-center justify-center shadow-lg cursor-pointer hover:scale-110 transition">
+                                <i class="fas fa-play text-emerald-700 text-2xl ml-1"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-center text-gray-500 text-sm mt-3 flex items-center justify-center gap-1"><i class="fas fa-video"></i> Watch Michael's full story (2 min)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 testimonial-card opacity-0 animate-fade-up" style="animation-delay: 0.15s; animation-fill-mode: forwards;">
+                <p class="text-gray-700 mb-4">"My anxiety is down 60%. I actually look forward to my 10-min morning session."</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center text-emerald-800 font-bold">PS</div>
+                    <div><p class="font-semibold">Priya S.</p><p class="text-xs text-gray-500">Software Engineer</p></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 testimonial-card opacity-0 animate-fade-up" style="animation-delay: 0.2s; animation-fill-mode: forwards;">
+                <p class="text-gray-700 mb-4">"Lost 12 lbs and have more energy than I've had in years. The coaching made all the difference."</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center text-emerald-800 font-bold">JT</div>
+                    <div><p class="font-semibold">James T.</p><p class="text-xs text-gray-500">Marketing Director</p></div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-100 testimonial-card opacity-0 animate-fade-up" style="animation-delay: 0.25s; animation-fill-mode: forwards;">
+                <p class="text-gray-700 mb-4">"I'm less reactive with my team. My wife says I'm 'back to my old self.'"</p>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-emerald-200 flex items-center justify-center text-emerald-800 font-bold">DL</div>
+                    <div><p class="font-semibold">David L.</p><p class="text-xs text-gray-500">Engineering Manager</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== PRICING – Psychology Optimized ===== -->
+<section id="pricing" class="py-20 bg-white">
+    <div class="max-w-5xl mx-auto px-5 md:px-8">
+        <div class="text-center mb-10">
+            <span class="inline-flex items-center gap-2 text-emerald-700 font-semibold text-sm uppercase bg-emerald-50 px-4 py-1.5 rounded-full">
+                <i class="fas fa-tag"></i> Simple, Transparent Pricing
+            </span>
+            <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mt-4">Most people choose Pro.</h2>
+            <p class="text-gray-600 mt-3 flex items-center justify-center gap-2">That's less than your daily coffee. <i class="fas fa-mug-hot text-emerald-600"></i></p>
+            
+            <div class="inline-flex items-center gap-3 bg-gray-100 p-1 rounded-full mt-8">
+                <button class="px-6 py-2 rounded-full bg-white shadow text-sm font-semibold">Monthly</button>
+                <button class="px-6 py-2 rounded-full text-sm font-semibold text-gray-600 flex items-center gap-1">
+                    Yearly <span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full">Save 25%</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-white rounded-2xl p-7 border border-gray-200 hover-lift opacity-0 animate-fade-up" style="animation-delay: 0.1s; animation-fill-mode: forwards;">
+                <p class="font-semibold text-gray-800 mb-1">Starter</p>
+                <p class="text-gray-500 text-sm mb-4">For dipping your toes in</p>
+                <div class="mb-4"><span class="text-3xl font-bold">$19</span><span class="text-gray-500">/mo</span></div>
+                <a href="#" class="block w-full text-center border-2 border-emerald-700 text-emerald-700 font-semibold py-3 rounded-full hover:bg-emerald-50 transition mb-6 text-sm">Start free trial</a>
+                <ul class="space-y-2 text-sm">
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Daily meditations</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Basic tracking</li>
+                </ul>
+            </div>
+            
+            <div class="bg-gradient-to-b from-emerald-50 to-white rounded-2xl p-7 border-2 border-emerald-500 shadow-xl relative opacity-0 animate-fade-up" style="animation-delay: 0.15s; animation-fill-mode: forwards; transform: scale(1.02);">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-1 rounded-full text-xs font-bold">BEST VALUE</div>
+                <p class="font-semibold text-gray-800 mb-1 mt-2">Pro</p>
+                <p class="text-gray-500 text-sm mb-4">Full transformation</p>
+                <div class="mb-4">
+                    <span class="text-3xl font-bold">$39</span><span class="text-gray-500">/mo</span>
+                    <span class="text-gray-400 line-through text-sm ml-2">$59</span>
+                    <p class="text-emerald-700 text-xs font-semibold mt-1 flex items-center gap-1"><i class="fas fa-calculator"></i> Only $1.30/day</p>
+                </div>
+                <a href="#" class="block w-full text-center bg-emerald-700 text-white font-semibold py-3 rounded-full hover:bg-emerald-800 transition shadow-md mb-6 text-sm">Start free trial</a>
+                <ul class="space-y-2 text-sm">
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> <strong>Everything in Starter</strong></li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Weekly 1-on-1 coaching</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Personalized plans</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Priority support</li>
+                </ul>
+            </div>
+            
+            <div class="bg-white rounded-2xl p-7 border border-gray-200 hover-lift opacity-0 animate-fade-up" style="animation-delay: 0.2s; animation-fill-mode: forwards;">
+                <p class="font-semibold text-gray-800 mb-1">Premium</p>
+                <p class="text-gray-500 text-sm mb-4">VIP experience</p>
+                <div class="mb-4"><span class="text-3xl font-bold">$79</span><span class="text-gray-500">/mo</span></div>
+                <a href="#" class="block w-full text-center border-2 border-emerald-700 text-emerald-700 font-semibold py-3 rounded-full hover:bg-emerald-50 transition mb-6 text-sm">Start free trial</a>
+                <ul class="space-y-2 text-sm">
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> <strong>Everything in Pro</strong></li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Unlimited coaching</li>
+                    <li class="flex items-center gap-2"><i class="fas fa-check text-emerald-500 text-xs"></i> Family access (up to 4)</li>
+                </ul>
+            </div>
+        </div>
+        
+        <p class="text-center text-gray-500 text-sm mt-8 flex items-center justify-center gap-2">
+            <i class="fas fa-shield-alt text-emerald-600"></i> 30-day money-back guarantee. No questions asked.
+        </p>
+    </div>
+</section>
+
+<!-- ===== FAQ – ACCORDION WITH OPEN/CLOSE ANIMATIONS ===== -->
+<section class="py-20 bg-gray-50">
+    <div class="max-w-3xl mx-auto px-5 md:px-8">
+        <h2 class="text-3xl font-bold text-gray-800 text-center mb-10 opacity-0 animate-fade-up" style="animation-delay: 0.1s; animation-fill-mode: forwards;">You've got questions. We've got honest answers.</h2>
+        <div class="space-y-3">
+            
+            <!-- FAQ Item 1 -->
+            <div class="faq-item bg-white rounded-xl p-5 shadow-sm border border-gray-100" style="animation-delay: 0.15s;" onclick="toggleFAQ(this)">
+                <div class="flex items-center justify-between">
+                    <p class="font-semibold text-gray-800 flex items-center gap-2">
+                        <span class="faq-icon w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-clock"></i></span>
+                        "What if I don't have time?"
+                    </p>
+                    <i class="fas fa-plus faq-toggle-icon text-emerald-600 transition-transform"></i>
+                </div>
+                <div class="faq-answer">
+                    <p class="text-gray-600 text-sm">That's exactly why we built Vitalis. Every session is 10-20 minutes. You can do it while coffee brews, between meetings, or before bed.</p>
+                </div>
+            </div>
+            
+            <!-- FAQ Item 2 -->
+            <div class="faq-item bg-white rounded-xl p-5 shadow-sm border border-gray-100" style="animation-delay: 0.25s;" onclick="toggleFAQ(this)">
+                <div class="flex items-center justify-between">
+                    <p class="font-semibold text-gray-800 flex items-center gap-2">
+                        <span class="faq-icon w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-dumbbell"></i></span>
+                        "Is this better than the gym or meditation apps?"
+                    </p>
+                    <i class="fas fa-plus faq-toggle-icon text-emerald-600 transition-transform"></i>
+                </div>
+                <div class="faq-answer">
+                    <p class="text-gray-600 text-sm">It's different. Gym = physical only. Meditation apps = generic. Vitalis = personalized wellness that fits your actual life, with real human support.</p>
+                </div>
+            </div>
+            
+            <!-- FAQ Item 3 -->
+            <div class="faq-item bg-white rounded-xl p-5 shadow-sm border border-gray-100" style="animation-delay: 0.35s;" onclick="toggleFAQ(this)">
+                <div class="flex items-center justify-between">
+                    <p class="font-semibold text-gray-800 flex items-center gap-2">
+                        <span class="faq-icon w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-question"></i></span>
+                        "Will this actually work for me?"
+                    </p>
+                    <i class="fas fa-plus faq-toggle-icon text-emerald-600 transition-transform"></i>
+                </div>
+                <div class="faq-answer">
+                    <p class="text-gray-600 text-sm">We can't promise miracles. But 94% of members report feeling better within 14 days. And we offer a 30-day guarantee. If it doesn't work, you don't pay.</p>
+                </div>
+            </div>
+            
+            <!-- FAQ Item 4 -->
+            <div class="faq-item bg-white rounded-xl p-5 shadow-sm border border-gray-100" style="animation-delay: 0.45s;" onclick="toggleFAQ(this)">
+                <div class="flex items-center justify-between">
+                    <p class="font-semibold text-gray-800 flex items-center gap-2">
+                        <span class="faq-icon w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-tag"></i></span>
+                        "Why is this so affordable compared to coaching?"
+                    </p>
+                    <i class="fas fa-plus faq-toggle-icon text-emerald-600 transition-transform"></i>
+                </div>
+                <div class="faq-answer">
+                    <p class="text-gray-600 text-sm">We use technology to make coaching scalable. You get the personal touch without the $200/hr price tag.</p>
+                </div>
+            </div>
+            
+            <!-- FAQ Item 5 -->
+            <div class="faq-item bg-white rounded-xl p-5 shadow-sm border border-gray-100" style="animation-delay: 0.55s;" onclick="toggleFAQ(this)">
+                <div class="flex items-center justify-between">
+                    <p class="font-semibold text-gray-800 flex items-center gap-2">
+                        <span class="faq-icon w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs"><i class="fas fa-calendar-alt"></i></span>
+                        "Can I cancel anytime?"
+                    </p>
+                    <i class="fas fa-plus faq-toggle-icon text-emerald-600 transition-transform"></i>
+                </div>
+                <div class="faq-answer">
+                    <p class="text-gray-600 text-sm">Absolutely. No contracts, no cancellation fees. You can pause or cancel your subscription with one click from your dashboard.</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</section>
+
+<!-- ===== FINAL CTA – Scarcity + Countdown ===== -->
+<section class="py-24 bg-emerald-900 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+        <div class="absolute top-10 left-10 w-40 h-40 bg-white rounded-full blur-3xl"></div>
+    </div>
+    <div class="relative z-10 max-w-3xl mx-auto px-6 text-center">
+        <span class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-sm border border-white/30 mb-6">
+            <i class="fas fa-users"></i> We only onboard 100 new members per month
+        </span>
+        <h2 class="text-3xl md:text-5xl font-bold text-white mb-4">Ready to feel like yourself again?</h2>
+        <p class="text-white/80 text-lg mb-4">Spots reset on the 1st of each month. April enrollment closes in:</p>
+        
+        <div class="flex justify-center gap-4 mb-8">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-6 py-3 text-center border border-white/20">
+                <span class="text-3xl font-bold text-white countdown-pulse">14</span>
+                <p class="text-white/60 text-xs uppercase tracking-wider">Days</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-6 py-3 text-center border border-white/20">
+                <span class="text-3xl font-bold text-white">08</span>
+                <p class="text-white/60 text-xs uppercase tracking-wider">Hours</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-6 py-3 text-center border border-white/20">
+                <span class="text-3xl font-bold text-white">42</span>
+                <p class="text-white/60 text-xs uppercase tracking-wider">Mins</p>
+            </div>
+        </div>
+        
+        <a href="#pricing" class="inline-flex items-center gap-3 bg-white text-emerald-900 font-bold px-10 py-4 rounded-full text-lg shadow-xl hover:bg-emerald-50 hover:scale-105 transition-all">
+            <i class="fas fa-gift text-emerald-600"></i>
+            Claim Your 7-Day Free Trial
+        </a>
+        <p class="text-white/60 text-sm mt-5 flex items-center justify-center gap-2">
+            <i class="fas fa-lock"></i> No card required • 47 spots left
+        </p>
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="bg-gray-900 text-white py-10">
+    <div class="max-w-7xl mx-auto px-5 md:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+                <div class="flex items-center gap-2 text-xl font-bold mb-4"><i class="fas fa-spa text-emerald-400"></i> Vitalis</div>
+                <p class="text-gray-400 text-sm">Wellness that fits your life.</p>
+                <p class="text-gray-500 text-xs mt-4">© 2026 Vitalis, Inc.</p>
+            </div>
+            <div><p class="font-semibold mb-3 text-sm">Company</p><ul class="space-y-2 text-gray-400 text-xs"><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li></ul></div>
+            <div><p class="font-semibold mb-3 text-sm">Support</p><ul class="space-y-2 text-gray-400 text-xs"><li><a href="#">Help</a></li><li><a href="#">Contact</a></li><li><a href="#">Community</a></li></ul></div>
+            <div><p class="font-semibold mb-3 text-sm">Legal</p><ul class="space-y-2 text-gray-400 text-xs"><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Cookies</a></li></ul></div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    (function(){
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                const href = this.getAttribute('href');
+                if (href === "#" || href === "") return;
+                const target = document.querySelector(href);
+                if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+            });
+        });
+        
+        // Intersection Observer for animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.style.opacity = '1'; });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.opacity-0').forEach(el => observer.observe(el));
+        
+        // ===== FAQ ACCORDION FUNCTIONALITY =====
+        window.toggleFAQ = function(element) {
+            // Close other open FAQs
+            document.querySelectorAll('.faq-item').forEach(item => {
+                if (item !== element && item.classList.contains('active')) {
+                    item.classList.remove('active');
+                }
+            });
+            
+            // Toggle current FAQ
+            element.classList.toggle('active');
+        };
+        
+        // ===== POPUP FUNCTIONALITY =====
+        
+        // 1. Timed Discount Popup (shows after 5 seconds)
+        setTimeout(() => {
+            document.getElementById('discountPopup').classList.add('active');
+            startPopupCountdown();
+        }, 5000);
+        
+        // 2. Exit Intent Popup
+        let exitIntentShown = false;
+        document.addEventListener('mouseleave', (e) => {
+            if (e.clientY < 0 && !exitIntentShown) {
+                document.getElementById('exitPopup').classList.add('active');
+                exitIntentShown = true;
+                
+                setTimeout(() => {
+                    document.getElementById('exitPopup').classList.remove('active');
+                }, 15000);
+            }
+        });
+        
+        // 3. Social Proof Toast
+        const names = ['Jessica from NY', 'Michael from CA', 'Priya from TX', 'David from FL', 'Sarah from IL', 'James from WA'];
+        const times = ['just now', '1 minute ago', '2 minutes ago', '3 minutes ago', 'just now'];
+        
+        function showSocialToast() {
+            const toast = document.getElementById('socialToast');
+            const nameSpan = document.getElementById('toastName');
+            const timeSpan = document.getElementById('toastTime');
+            
+            nameSpan.textContent = names[Math.floor(Math.random() * names.length)];
+            timeSpan.textContent = times[Math.floor(Math.random() * times.length)];
+            
+            toast.classList.add('active');
+            
+            setTimeout(() => {
+                toast.classList.remove('active');
+            }, 5000);
+        }
+        
+        setTimeout(() => {
+            showSocialToast();
+            setInterval(showSocialToast, 15000);
+        }, 8000);
+        
+        // 4. Scroll-triggered discount reminder
+        let scrollPopupShown = false;
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            if (scrollPercent > 40 && !scrollPopupShown) {
+                setTimeout(() => {
+                    document.getElementById('discountPopup').classList.add('active');
+                    startPopupCountdown();
+                    scrollPopupShown = true;
+                }, 500);
+            }
+        });
+        
+        function startPopupCountdown() {
+            let minutes = 14;
+            let seconds = 59;
+            
+            const minutesEl = document.getElementById('popupMinutes');
+            const secondsEl = document.getElementById('popupSeconds');
+            
+            const interval = setInterval(() => {
+                seconds--;
+                if (seconds < 0) {
+                    seconds = 59;
+                    minutes--;
+                }
+                
+                if (minutes < 0) {
+                    clearInterval(interval);
+                    return;
+                }
+                
+                if (minutesEl) minutesEl.textContent = minutes;
+                if (secondsEl) secondsEl.textContent = seconds.toString().padStart(2, '0');
+            }, 1000);
+        }
+        
+        window.closeDiscountPopup = function() {
+            document.getElementById('discountPopup').classList.remove('active');
+        };
+        
+        window.closeExitPopup = function() {
+            document.getElementById('exitPopup').classList.remove('active');
+        };
+        
+        document.getElementById('discountPopup').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+        
+        // Shake CTA button
+        setInterval(() => {
+            const ctaButtons = document.querySelectorAll('a[href="#pricing"]');
+            ctaButtons.forEach(btn => {
+                btn.classList.add('shake-animation');
+                setTimeout(() => btn.classList.remove('shake-animation'), 500);
+            });
+        }, 20000);
+        
+    })();
+</script>
+
+</body>
+</html>
